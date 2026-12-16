@@ -149,3 +149,13 @@ SELECT
 FROM paises_limpios
 GROUP BY 1, 2
 ORDER BY 1, 2;
+
+-- verificar si los negativos corresponden a reversos exactos de compras positivas
+SELECT COUNT(*) AS negativos_con_compra_par
+FROM v_raw AS neg
+INNER JOIN v_raw AS pos
+    ON neg.card_id = pos.card_id
+   AND neg.mrch = pos.mrch
+   AND ABS(neg.amt) = pos.amt
+WHERE neg.amt < 0
+  AND pos.amt > 0;

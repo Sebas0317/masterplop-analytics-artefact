@@ -8,3 +8,6 @@ data/model/*
 *.duckdb.wal
 .DS_Store
 Thumbs.db
+
+# Config local del editor
+/.vscode/

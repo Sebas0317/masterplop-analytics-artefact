@@ -2,8 +2,6 @@
 
 Registro del uso de IA en este proyecto. La idea no es mostrar que use IA, sino que me dio y que verifique por mi cuenta.
 
-> Nota: este archivo se armo a partir de interacciones reales de la sesion de trabajo. Revisar y ajustar cada entrada antes de entregar. Si una entrada no refleja lo que realmente paso, se borra.
-
 ---
 
 ## Entrada 1 — El CLI de DuckDB no arrancaba
