@@ -1,13 +1,13 @@
--- 01 Revision de datos
+-- 01 revision de datos
 INSTALL excel;
 LOAD excel;
 
--- Vista base sobre el archivo crudo (ejecutar desde la raiz del proyecto)
+-- correr desde la raiz del proyecto
 CREATE OR REPLACE VIEW v_raw AS
 SELECT *
 FROM read_csv_auto('data/raw/db_transac.csv');
 
--- Conteo general
+-- conteo general
 SELECT
     COUNT(*) AS filas,
     COUNT(DISTINCT card_id) AS tarjetas_unicas,
@@ -25,12 +25,12 @@ SELECT
     COUNT(*) - COUNT(mcg_id) AS nulos_mcg_id
 FROM v_raw; 
 
--- Filas duplicadas
+-- duplicados
 SELECT
     (SELECT COUNT(*) FROM v_raw)
     - (SELECT COUNT(*) FROM (SELECT DISTINCT * FROM v_raw)) AS filas_duplicadas_exactas;
 
--- Tipo de producto y portafolio
+-- tipo de producto
 SELECT
     product_type,
     COUNT(*) AS transacciones,
@@ -39,6 +39,7 @@ FROM v_raw
 GROUP BY 1
 ORDER BY 2 DESC;
 
+-- portafolio
 SELECT
     product_name,
     COUNT(*) AS transacciones,
@@ -47,7 +48,7 @@ FROM v_raw
 GROUP BY 1
 ORDER BY 1;
 
--- Nombres de paises en emisor y comercio
+-- paises emisor y comercio
 SELECT 'ctry_card' AS campo, ctry_card AS pais, COUNT(*) AS transacciones
 FROM v_raw
 GROUP BY 1, 2
@@ -57,7 +58,7 @@ FROM v_raw
 GROUP BY 1, 2
 ORDER BY 1, 2;
 
--- Formatos fechas y horas
+-- formatos de fecha y hora
 SELECT
     CASE WHEN prch_date LIKE '%/%' THEN 'DD/MM/YYYY' ELSE 'DD-MM-YYYY' END AS formato_fecha,
     COUNT(*) AS filas
@@ -70,13 +71,14 @@ SELECT
 FROM v_raw
 GROUP BY 1;
 
--- Revision conversion de fechas, rango temporal y volumen mensual
+-- conversion de fechas y rango
 SELECT
     MIN(STRPTIME(REPLACE(prch_date, '-', '/'), '%d/%m/%Y')::DATE) AS fecha_min,
     MAX(STRPTIME(REPLACE(prch_date, '-', '/'), '%d/%m/%Y')::DATE) AS fecha_max,
     COUNT(*) - COUNT(TRY_STRPTIME(REPLACE(prch_date, '-', '/'), '%d/%m/%Y')) AS fechas_invalidas
 FROM v_raw;
 
+-- volumen mensual
 SELECT
     DATE_TRUNC('month', STRPTIME(REPLACE(prch_date, '-', '/'), '%d/%m/%Y')::DATE) AS mes,
     COUNT(*) AS transacciones
@@ -84,7 +86,7 @@ FROM v_raw
 GROUP BY 1
 ORDER BY 1;
 
--- Distribucion de montos y comportamiento mensual
+-- montos
 SELECT
     COUNT(*) AS filas,
     SUM(CASE WHEN amt < 0 THEN 1 ELSE 0 END) AS montos_negativos,
@@ -95,6 +97,7 @@ SELECT
     ROUND(AVG(amt), 2) AS monto_promedio
 FROM v_raw;
 
+-- negativos por mes
 SELECT
     DATE_TRUNC('month', STRPTIME(REPLACE(prch_date, '-', '/'), '%d/%m/%Y')::DATE) AS mes,
     COUNT(*) AS transacciones,
@@ -104,7 +107,7 @@ FROM v_raw
 GROUP BY 1
 ORDER BY 1;
 
--- Integridad referencial contra catalogo maestro de MCG
+-- mcg fuera del catalogo
 SELECT
     mcg_id,
     COUNT(*) AS transacciones,
@@ -117,7 +120,7 @@ WHERE mcg_id NOT IN (
 )
 GROUP BY 1;
 
--- Consistencia del indicador is_xb frente a la comparacion real de paises homologados
+-- is_xb vs comparacion real de paises
 WITH paises_limpios AS (
     SELECT
         is_xb,

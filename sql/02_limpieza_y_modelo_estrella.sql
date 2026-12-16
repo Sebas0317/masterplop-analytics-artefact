@@ -1,10 +1,8 @@
--- 02 Limpieza y preparacion de tablas base
-
-
+-- 02 limpieza y tablas base
 INSTALL excel;
 LOAD excel;
 
--- Catalogo MCG limpio (1 a 25). El codigo 35 se agrega despues en dim_mcg.
+-- catalogo mcg (el 35 se agrega en dim_mcg)
 CREATE OR REPLACE TABLE stg_mcg AS
 SELECT
     CAST(mcg AS INTEGER) AS mcg_id,
@@ -12,8 +10,8 @@ SELECT
 FROM read_xlsx('data/raw/mcg_list.xlsx')
 WHERE mcg IS NOT NULL;
 
--- Transacciones limpias. Se conservan los montos negativos para poder medir
--- sensibilidad; se marcan con es_compra_valida y se filtran en la capa de negocio.
+-- transacciones limpias
+-- los negativos se conservan para medir sensibilidad y se filtran en negocio
 CREATE OR REPLACE TABLE stg_transacciones AS
 WITH base_limpia AS (
     SELECT
@@ -58,7 +56,7 @@ SELECT
         WHEN ctry_card <> ctry_mrch THEN 1
         ELSE 0
     END AS es_internacional,
-    -- Sudamerica por pais emisor de la tarjeta (criterio del KPI 3).
+    -- sudamerica por pais emisor
     CASE
         WHEN ctry_card IN (
             'Argentina', 'Bolivia', 'Brasil', 'Chile', 'Colombia',
@@ -68,7 +66,7 @@ SELECT
     END AS es_sudamerica
 FROM base_limpia;
 
--- Validacion: 2,400,000 filas, 2,397,600 compras validas, 17 paises emisores.
+-- control
 SELECT
     COUNT(*) AS filas,
     COUNT(*) FILTER (WHERE es_compra_valida = 1) AS compras_validas,
@@ -86,6 +84,6 @@ FROM stg_transacciones
 GROUP BY 1
 ORDER BY 1;
 
--- Exportar tablas para PBI
+-- salida a parquet
 COPY stg_mcg           TO 'data/model/stg_mcg.parquet'           (FORMAT PARQUET);
 COPY stg_transacciones TO 'data/model/stg_transacciones.parquet' (FORMAT PARQUET);
