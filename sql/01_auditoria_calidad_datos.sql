@@ -1,11 +1,11 @@
--- Revision de datos 01
+-- 01 Revision de datos
 INSTALL excel;
 LOAD excel;
 
--- Vista base sobre el archivo crudo (cambiar ruta aqui si se ejecuta desde DBeaver)
+-- Vista base sobre el archivo crudo (ejecutar desde la raiz del proyecto)
 CREATE OR REPLACE VIEW v_raw AS
 SELECT *
-FROM read_csv_auto('C:/Users/kevin/Desktop/prueba tecnica dic/masterplop-analytics-artefact/data/raw/db_transac.csv');
+FROM read_csv_auto('data/raw/db_transac.csv');
 
 -- Conteo general
 SELECT

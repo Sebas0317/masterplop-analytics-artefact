@@ -1,7 +1,8 @@
-
-data/raw/
-data/model/
-
+# Datos pesados: no se suben al repo
+data/raw/*
+!data/raw/.gitkeep
+data/model/*
+!data/model/.gitkeep
 
 *.duckdb
 *.duckdb.wal
