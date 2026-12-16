@@ -1,0 +1,9 @@
+
+data/raw/
+data/model/
+
+
+*.duckdb
+*.duckdb.wal
+.DS_Store
+Thumbs.db
